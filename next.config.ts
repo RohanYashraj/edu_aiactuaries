@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "img.clerk.com" },
     ],
     formats: ["image/avif", "image/webp"],
+    // 95 is for the annual report slides, whose small text blurs at 75.
+    qualities: [75, 95],
   },
 
   async redirects() {
