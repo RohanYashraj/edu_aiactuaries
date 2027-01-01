@@ -11,7 +11,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { animateHeroEntrance } from "@/lib/animations/hero";
 import { animateScrollReveal } from "@/lib/animations/scrollReveal";
 import { animateCounters } from "@/lib/animations/counters";
-import { ScrambleStory } from "./scramble-story";
+import { ReportSlides } from "./report-slides";
 import { Button } from "@/components/ui/button";
 import {
   Carousel,
@@ -190,7 +190,7 @@ export function HomeClient({ news: initialNews, settings: initialSettings, carou
         )}
       </section>
 
-      <ScrambleStory />
+      <ReportSlides />
 
 
       {/* ================= NEWS PREVIEW ================= */}
