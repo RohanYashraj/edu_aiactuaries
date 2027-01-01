@@ -47,9 +47,11 @@ const SLIDES = [
 const ARROW =
   "static translate-y-0 size-12 rounded-none border-white/20 bg-transparent text-white hover:bg-[#F26A21] hover:text-white hover:border-[#F26A21]";
 
+const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
+
 export function ReportSlides() {
   const [api, setApi] = useState<CarouselApi>();
-  const pausedByFocus = useRef(false);
+  const heldByFocus = useRef(false);
   const [plugins] = useState(() => [
     AutoScroll({
       speed: 1,
@@ -59,7 +61,7 @@ export function ReportSlides() {
       breakpoints: {
         // Not on touch: a tap starts a hover that never ends, so it stayed paused.
         "(hover: hover)": { stopOnMouseEnter: true },
-        "(prefers-reduced-motion: reduce)": { active: false },
+        [REDUCED_MOTION]: { active: false },
       },
     }),
   ]);
@@ -71,19 +73,25 @@ export function ReportSlides() {
         opts={{ align: "center", loop: true }}
         plugins={plugins}
         setApi={setApi}
-        // Same pause for keyboard users, who never trigger the hover one. Resume
-        // only what focus paused: play() throws when reduced motion disabled it.
+        // Keyboard focus holds the banner still as hover does, until both have ended.
         onFocus={(e) => {
-          const autoScroll = api?.plugins().autoScroll;
-          if (!autoScroll?.isPlaying() || !e.target.matches(":focus-visible")) return;
-          pausedByFocus.current = true;
-          autoScroll.stop();
+          if (!e.target.matches(":focus-visible")) return;
+          heldByFocus.current = true;
+          api?.plugins().autoScroll?.stop();
         }}
-        onBlur={() => {
-          if (!pausedByFocus.current) return;
-          pausedByFocus.current = false;
+        onBlur={(e) => {
+          if (!heldByFocus.current) return;
+          heldByFocus.current = false;
+          // Still hovered: the plugin resumes on leave. Reduced motion: play() throws.
+          if (e.currentTarget.matches(":hover") || matchMedia(REDUCED_MOTION).matches) return;
           api?.plugins().autoScroll?.play();
         }}
+        // The plugin resumes on leave right after this runs, so stop it a frame later.
+        onMouseLeave={() =>
+          requestAnimationFrame(() => {
+            if (heldByFocus.current) api?.plugins().autoScroll?.stop();
+          })
+        }
       >
         <div className="max-w-7xl mx-auto px-6 md:px-12 mb-10 md:mb-12 flex items-end justify-between gap-6">
           <div>
